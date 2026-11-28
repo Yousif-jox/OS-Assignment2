@@ -70,8 +70,8 @@ loader, are in [answers.txt](answers.txt).
 
 ## Screenshots
 
-`screenshots/` contains the captured output of compiling and running the
-programs (`*.txt` logs and `*.png` renders of those runs).
+`screenshots/` contains PNG captures of compiling and running every program.
+Each screenshot shows the command that was run and the output it produced.
 
 ## License
 

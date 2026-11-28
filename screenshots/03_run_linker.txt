@@ -1,2 +1,0 @@
-$ ./bin/linker_demo
-Hello from file1!

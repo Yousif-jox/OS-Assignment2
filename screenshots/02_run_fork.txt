@@ -1,7 +1,0 @@
-$ ./bin/process_creation
-This is the parent process. PID: 587
-This is the child process. PID: 588
-
-$ ./bin/process_creation   # second run
-This is the parent process. PID: 589
-This is the child process. PID: 590
