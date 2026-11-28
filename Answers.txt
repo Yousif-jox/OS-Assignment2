@@ -1,334 +1,79 @@
-CSE233 - Operating Systems
-Assignment 2 - Basic forks and C Style Development
-Yousif
+CSE233 - Assignment 2
+Basic Forks and C Style Development
 
-The C files in this repository are the examples from Lab 5. I compiled and ran
-all of them on Ubuntu (WSL) with GCC 15.2. The commands from the lab and the
-output I got are written below. The screenshots folder has pictures of the
-Makefile, these answers, the README and the LICENSE.
+1. Process creation using fork()
+File: process_creation.c
 
-===========================================================================
-1. EXERCISE 1 - PROCESS CREATION WITH fork()
-===========================================================================
+The program calls fork() to create a new process. fork() returns 0 in the child process, a positive process ID in the parent process, and -1 if process creation fails. The child and parent print their process IDs using getpid(). The order of the two output lines can vary because the operating system schedules the two processes independently, so the child is not always the one that runs first.
 
-Code (process_creation.c):
-
-    #include <stdio.h>
-    #include <unistd.h>
-
-    int main(void)
-    {
-        pid_t pid = fork();
-
-        if (pid == 0) {
-            printf("This is the child process. PID: %d\n", getpid());
-        } else if (pid > 0) {
-            printf("This is the parent process. PID: %d\n", getpid());
-        } else {
-            printf("Fork failed!\n");
-        }
+2. Starting a process in the background
 
-        return 0;
-    }
+Command:
+sleep 300 &
 
-The program calls fork() one time. fork() makes a copy of the current process,
-so after it there are two processes running the same code. The copy is the
-child.
+The ampersand (&) starts the sleep command in the background, so the shell accepts another command without waiting for sleep to finish.
 
-The return value is how each process knows who it is. In the child fork()
-returns 0, in the parent it returns the child's PID, and if the system can't
-create the process it returns -1. That's why the program has three branches:
-the child goes to the first, the parent to the second, and the last one is
-only for the error.
+To list background jobs started by the current shell:
+jobs
 
-getpid() returns the PID of whoever calls it, so each process prints its own
-PID and the numbers are different. The order of the lines is not fixed,
-because the scheduler decides which process runs first.
+3. Stopping a process
 
-I compiled and ran it with the lab commands:
+Find sleep processes:
+ps aux | grep sleep
 
-    $ gcc process_creation.c -o process_creation
-    $ ./process_creation
-    This is the parent process. PID: 431
-    This is the child process. PID: 432
+Stop a process by replacing PID with its actual process ID:
+kill PID
 
-A second run:
+Check the process list again:
+ps aux | grep sleep
 
-    $ ./process_creation
-    This is the parent process. PID: 433
-    This is the child process. PID: 434
+The grep command itself may also appear in the results.
 
-The child gets the next PID after its parent because the kernel creates it
-right after the parent runs.
+4. Pausing and resuming a process
 
-===========================================================================
-2. EXERCISE 2 - STARTING A PROCESS IN THE BACKGROUND
-===========================================================================
+Pause:
+kill -STOP PID
 
-    $ sleep 300 &
-    $ jobs
-    [1]+   515 Running                    sleep 300 &
+Resume:
+kill -CONT PID
 
-The & at the end tells the shell to start the command in the background. The
-shell prints the job number [1] and the PID 515 and gives me the prompt back,
-so I can keep using the terminal while sleep is still running.
+SIGSTOP suspends the process and SIGCONT lets it continue. The process keeps its PID, and ps shows T in the STAT column while it is stopped.
 
-jobs shows the background jobs of this shell. The + marks the job that fg or
-bg would use, Running is its state, and the rest is the command.
+5. Role of the Linker
 
-===========================================================================
-3. EXERCISE 3 - STOPPING A PROCESS
-===========================================================================
+The linker combines the object files produced by the compiler together with the library code they reference, resolves the symbols shared between those files, and writes one executable program. In this lab, file1.c defines the hello() function and file2.c calls it. The command below compiles and links both source files into one executable:
+gcc file1.c file2.c -o output_program
 
-    $ ps aux | grep sleep
-    root         515  0.0  0.1  17652  8128 pts/2    S+   00:30   0:00 sleep 300
+Run it with:
+./output_program
 
-ps aux lists all the processes, and grep keeps only the sleep line, so the
-PID is 515.
+Expected output:
+Hello from file1!
 
-    $ kill 515
-    $ ps aux | grep sleep
-    no sleep process found
+6. Role of the Loader
 
-kill sends SIGTERM (15) by default, which asks the program to close. sleep
-doesn't catch this signal, so it exits immediately. The second ps shows no
-result, which means the process is not running anymore. If a program ignores
-SIGTERM, kill -9 sends SIGKILL and the program can't refuse it.
+The loader is the operating-system component that prepares an executable file to run. It loads the program into memory, sets up its execution environment, and brings in the shared libraries that the program needs.
 
-===========================================================================
-4. EXERCISE 4 - PAUSING AND RESUMING A PROCESS
-===========================================================================
+The lab uses ldd to display the executable's dynamic-library dependencies:
+gcc simple_program.c -o simple_program
+ldd simple_program
 
-    $ kill -STOP 515
-    $ ps -o pid,stat,cmd -p 515
-        PID STAT CMD
-        515 T+   sleep 300
+On my system ldd listed linux-vdso.so.1, libc.so.6 and ld-linux-x86-64.so.2. The exact names depend on the system.
 
-    $ kill -CONT 515
-    $ ps -o pid,stat,cmd -p 515
-        PID STAT CMD
-        515 S+   sleep 300
+7. Build instructions
 
--STOP sends SIGSTOP, which freezes the process. It stays in memory with the
-same PID but gets no CPU, and STAT shows T. The process can't catch or ignore
-SIGSTOP, so it has no choice.
+Build all C examples:
+make
 
--CONT sends SIGCONT. The process continues from the exact point where it
-stopped and STAT goes back to S, which is the normal state of sleep while it
-waits.
+Run the programs:
+./process_creation
+./output_program
+./simple_program
 
-===========================================================================
-5. EXERCISE 5 - ROLE OF THE LINKER
-===========================================================================
+Inspect dynamic dependencies:
+ldd simple_program
 
-file1.c:
+Remove generated executables:
+make clean
 
-    #include <stdio.h>
-
-    void hello(void)
-    {
-        printf("Hello from file1!\n");
-    }
-
-file2.c:
-
-    #include <stdio.h>
-
-    void hello(void);
-
-    int main(void)
-    {
-        hello();
-        return 0;
-    }
-
-file1.c has the body of hello() but no main, so alone it is not a program.
-file2.c has main and calls hello(), but only declares it. The declaration is
-enough for the compiler, because it only needs to know that the function
-exists; it doesn't need the body.
-
-The lab command compiles both files and links them in one step:
-
-    $ gcc file1.c file2.c -o output_program
-    $ ./output_program
-    Hello from file1!
-
-If I compile the files separately I can see that hello is undefined in
-file2.o:
-
-    $ gcc -c file1.c file2.c
-    $ nm file2.o | grep hello
-                     U hello
-
-U means undefined: file2.o uses hello but doesn't have it. The linker later
-takes hello from file1.o and connects the call.
-
-Task: modify one of the files and recompile. I changed the message in file1.c
-to "Hello from the modified file1!" and rebuilt:
-
-    $ gcc file1.c file2.c -o output_program
-    $ ./output_program
-    Hello from the modified file1!
-
-Only file1.c was edited, but file2.c needs nothing new: main still calls
-hello(), and the linker connects it to the new body. This is the linker's job,
-the call is in one file and the function is in another, and the linker joins
-them into one program. If I only compile file1.c with gcc -c and forget the
-link step, the old executable stays the same.
-
-When I removed hello() from file1.c completely, the compile still worked but
-the link failed:
-
-    $ gcc file1.o file2.o -o output_program
-    ld: file2.o: in function `main':
-    file2.c:(.text+0x9): undefined reference to `hello'
-    collect2: error: ld returned 1 exit status
-
-===========================================================================
-6. EXERCISE 6 - ROLE OF THE LOADER
-===========================================================================
-
-Program (simple_program.c):
-
-    #include <stdio.h>
-
-    int main(void)
-    {
-        printf("This is a simple program.\n");
-        return 0;
-    }
-
-    $ gcc simple_program.c -o simple_program
-    $ ./simple_program
-    This is a simple program.
-
-    $ ldd simple_program
-            linux-vdso.so.1 (0x00007ee63b3bf000)
-            libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007ee63b000000)
-            /lib64/ld-linux-x86-64.so.2 (0x00007ee63b3c1000)
-
-ldd shows the shared libraries the program needs and where they are. The
-linux-vdso line is a small piece the kernel puts in every process for fast
-system calls; it's not a real file. libc.so.6 is the C library and printf is
-inside it, not inside the executable, because the program is linked
-dynamically. ld-linux-x86-64.so.2 is the dynamic loader: the kernel starts it
-first and it loads libc and fixes the addresses of the functions the program
-imports.
-
-That is the answer to the task: the dynamically loaded libraries are the vDSO
-from the kernel, libc.so.6, and the dynamic loader ld-linux-x86-64.so.2.
-
-===========================================================================
-7. THEORY - THE LINKER
-===========================================================================
-
-The linker (ld) is the program that takes object files and puts them together
-into one executable. Each .c file is compiled alone, so the compiler doesn't
-know what is inside the other files. Every object file has a symbol table with
-the functions and variables it defines and the ones it only uses.
-
-The linker:
-
-1. Reads all the object files and libraries from the command line.
-2. Matches every undefined symbol with its definition. hello in file2.o gets
-   matched with hello in file1.o. A symbol with no definition, or one defined
-   twice, is a link error.
-3. Puts the code and data sections of the files together in the output file.
-4. Fixes the addresses (relocation). The compiler writes placeholders, and
-   the real addresses are only known after the final layout.
-5. Writes the executable in the format the OS needs (ELF on Linux), with the
-   program headers that the loader reads later.
-
-With static linking the library code goes inside the executable, so the file
-is bigger but the library is not needed at run time. With dynamic linking,
-which is the default, the linker only records the library names and the code
-is loaded when the program starts.
-
-===========================================================================
-8. THEORY - THE LOADER
-===========================================================================
-
-The loader is what turns the executable file into a running process. When I
-run ./output_program, the shell calls execve, and the ELF loader in the kernel:
-
-1. Checks that the file is a valid executable for this machine.
-2. Creates a new address space and maps the code, data and bss segments into
-   it at the addresses from link time.
-3. Sets up the stack with the arguments and environment, and puts the entry
-   point of the program in the program counter.
-4. If the file is dynamically linked, starts the dynamic loader
-   (ld-linux-x86-64.so.2), which loads libc.so.6 and the other needed
-   libraries and fixes the addresses of the imported functions. This is the
-   part that ldd shows.
-5. Jumps to the entry point, and main() starts running.
-
-The main difference: the linker works before the program runs, on object
-files; the loader works every time the program starts, on the finished
-executable. The linker decides where everything will be, and the loader puts
-it there in memory.
-
-===========================================================================
-9. WHAT EACH C FILE DOES
-===========================================================================
-
-process_creation.c
-    Calls fork() one time and prints the PID of each process. Shows how one
-    program becomes two processes.
-
-file1.c
-    Has the hello() function for exercise 5. No main, so it can't run alone.
-
-file2.c
-    Has main and calls hello(), but hello's body is not here. It can't link
-    alone, it needs file1.c.
-
-simple_program.c
-    Prints one line with printf. Used with ldd in exercise 6.
-
-===========================================================================
-10. WHAT THE MAKEFILE DOES
-===========================================================================
-
-    CC     = gcc
-    CFLAGS = -Wall -Wextra -std=gnu11 -O2
-
-    TARGETS = process_creation output_program simple_program
-
-    .PHONY: all run clean
-
-    all: $(TARGETS)
-
-    process_creation: process_creation.c
-            $(CC) $(CFLAGS) process_creation.c -o process_creation
-
-    output_program: file1.c file2.c
-            $(CC) $(CFLAGS) file1.c file2.c -o output_program
-
-    simple_program: simple_program.c
-            $(CC) $(CFLAGS) simple_program.c -o simple_program
-
-    run: all
-            ./process_creation
-            ./output_program
-            ./simple_program
-
-    clean:
-            rm -f $(TARGETS) file1.o file2.o
-
-CC and CFLAGS are variables, so the compiler and the flags are written once.
--Wall -Wextra show warnings, -std=gnu11 is the C standard (it also gives the
-POSIX functions like fork), and -O2 is optimisation.
-
-all is the default target, so make builds the three programs. Each program has
-its own rule with its source files, and output_program is the only rule that
-links two files.
-
-make looks at the file dates. If the executable is newer than its sources it
-does nothing, and if one source changes only that target is rebuilt. That's
-why after editing file1.c only output_program was rebuilt.
-
-make run builds everything and then runs the three programs. make clean
-removes the executables and the .o files. .PHONY stops make from mixing these
-names with real files.
-
-So the commands I use are make, make run and make clean.
+Note: The background-process, stop, pause, and resume exercises are shell-command exercises, so they are demonstrated with the commands in sections 2-4 rather than separate C source files.
