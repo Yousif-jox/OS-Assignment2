@@ -1,0 +1,18 @@
+$ bash scripts/lab5_shell_exercises.sh
+=== Exercise 2: start a process in the background ===
+started: sleep 300 &   (PID 813)
+
+=== Exercise 2: list background jobs ===
+[1]+   813 Running                 sleep 300 &
+
+=== Exercise 3: find the PID with ps aux | grep sleep ===
+      813     812     798      18940  ?         197610 23:46:11 /usr/bin/sleep
+
+=== Exercise 4: pause the process with kill -STOP ===
+S     813     812     798      18940  ?         197610 23:46:11 /usr/bin/sleep
+
+=== Exercise 4: resume the process with kill -CONT ===
+      813     812     798      18940  ?         197610 23:46:11 /usr/bin/sleep
+
+=== Exercise 3: stop the process with kill (SIGTERM) ===
+process 813 is no longer running (verified with ps)

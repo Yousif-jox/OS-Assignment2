@@ -1,0 +1,7 @@
+$ make clean && make CC=/usr/bin/gcc
+rm -rf bin
+mkdir -p bin
+/usr/bin/gcc -Wall -Wextra -O0 -g src/process_creation.c -o bin/process_creation
+/usr/bin/gcc -Wall -Wextra -O0 -g src/file1.c src/file2.c -o bin/linker_demo
+/usr/bin/gcc -Wall -Wextra -O0 -g src/simple_program.c -o bin/simple_program
+EXIT=0

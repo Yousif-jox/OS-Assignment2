@@ -1,0 +1,8 @@
+$ ./bin/simple_program
+This is a simple program.
+
+$ ldd bin/simple_program
+	ntdll.dll => /c/Windows/SYSTEM32/ntdll.dll (0x7fff5b570000)
+	KERNEL32.DLL => /c/Windows/System32/KERNEL32.DLL (0x7fff5a340000)
+	KERNELBASE.dll => /c/Windows/System32/KERNELBASE.dll (0x7fff58eb0000)
+	msys-2.0.dll => /usr/bin/msys-2.0.dll (0x7ffe84db0000)
