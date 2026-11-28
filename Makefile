@@ -1,42 +1,25 @@
-CC      := gcc
-CFLAGS  := -Wall -Wextra -O0 -g
-BIN_DIR := bin
-SRC_DIR := src
+CC     = gcc
+CFLAGS = -Wall -Wextra -std=gnu11 -O2
 
-PROGRAMS := process_creation linker_demo simple_program
+TARGETS = process_creation output_program simple_program
 
-all: $(addprefix $(BIN_DIR)/,$(PROGRAMS))
+.PHONY: all run clean
 
-$(BIN_DIR):
-	mkdir -p $(BIN_DIR)
+all: $(TARGETS)
 
-$(BIN_DIR)/process_creation: $(SRC_DIR)/process_creation.c | $(BIN_DIR)
-	$(CC) $(CFLAGS) $< -o $@
+process_creation: process_creation.c
+	$(CC) $(CFLAGS) process_creation.c -o process_creation
 
-$(BIN_DIR)/linker_demo: $(SRC_DIR)/file1.c $(SRC_DIR)/file2.c | $(BIN_DIR)
-	$(CC) $(CFLAGS) $^ -o $@
+output_program: file1.c file2.c
+	$(CC) $(CFLAGS) file1.c file2.c -o output_program
 
-$(BIN_DIR)/simple_program: $(SRC_DIR)/simple_program.c | $(BIN_DIR)
-	$(CC) $(CFLAGS) $< -o $@
+simple_program: simple_program.c
+	$(CC) $(CFLAGS) simple_program.c -o simple_program
 
-run-process: $(BIN_DIR)/process_creation
-	./$(BIN_DIR)/process_creation
-
-run-linker: $(BIN_DIR)/linker_demo
-	./$(BIN_DIR)/linker_demo
-
-run-simple: $(BIN_DIR)/simple_program
-	./$(BIN_DIR)/simple_program
-
-run-ldd: $(BIN_DIR)/simple_program
-	ldd $(BIN_DIR)/simple_program
-
-run-shell:
-	bash scripts/lab5_shell_exercises.sh
-
-run: run-process run-linker run-simple run-ldd
+run: all
+	./process_creation
+	./output_program
+	./simple_program
 
 clean:
-	rm -rf $(BIN_DIR)
-
-.PHONY: all run run-process run-linker run-simple run-ldd run-shell clean
+	rm -f $(TARGETS) file1.o file2.o

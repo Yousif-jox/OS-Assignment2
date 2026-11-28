@@ -1,78 +1,99 @@
-# OS-Assignment 2
+# CSE233 Assignment 2 — Basic Forks and C Style Development
 
-> CSE233 Operating Systems — Assignment 2: Basic forks and C-style development.
+This repository contains the C programs from Lab 5 (Process Management) for the
+CSE233 Operating Systems course, together with written answers, a Makefile that
+builds every example, and screenshots of the project files.
 
-The Lab 5 code examples are reproduced, explained and built here: process
-creation with `fork()`, starting/stopping/pausing/resuming processes from the
-shell, and the roles of the linker and loader.
+The code is deliberately small: every example focuses on one idea, either
+process creation with `fork()`, or how the linker and the loader cooperate to
+turn source code into a running process.
 
-## Table of Contents
+## Repository Contents
 
-- [Project structure](#project-structure)
-- [Requirements](#requirements)
-- [Build](#build)
-- [Usage](#usage)
-- [Assignment answers](#assignment-answers)
-- [Screenshots](#screenshots)
-- [License](#license)
+| File | Description |
+|------|-------------|
+| `process_creation.c` | Exercise 1 — demonstrates process creation with `fork()`. |
+| `file1.c`, `file2.c` | Exercise 5 — two translation units that the linker joins into one executable. |
+| `simple_program.c` | Exercise 6 — minimal program used to inspect dynamic libraries with `ldd`. |
+| `Makefile` | Builds every example and provides `run` and `clean` targets. |
+| `Answers.txt` | Written answers: code explanations, linker and loader theory, and the shell exercises. |
+| `screenshots/` | Captures of the Makefile, the answers, the README and the LICENSE. |
+| `LICENSE` | MIT License. |
 
-## Project structure
+## Installation
 
-```
-.
-├── Makefile                        # builds and runs every example
-├── answers.txt                     # written answers for the assignment
-├── src/
-│   ├── process_creation.c          # Exercise 1: fork() demo
-│   ├── file1.c                     # Exercise 5: hello() definition
-│   ├── file2.c                     # Exercise 5: main() that calls hello()
-│   └── simple_program.c            # Exercise 6: minimal program for ldd
-├── scripts/
-│   └── lab5_shell_exercises.sh     # Exercises 2-4: &, jobs, ps, kill -STOP/-CONT
-├── screenshots/                    # real output of compiling and running
-└── LICENSE
-```
+These instructions assume a Linux machine (or WSL), because `fork()` and `ldd`
+are POSIX tools.
 
-## Requirements
+### Build
 
-- `gcc` (supports `fork()` — Linux, WSL, or MSYS2)
-- `make`
-- `bash` and `ldd`
+Clone the repository and build all three executables with a single command:
 
-On Debian/Ubuntu:
-
-```sh
-sudo apt install gcc make
+```bash
+git clone https://github.com/Yousif-jox/OS-Assignment2.git
+cd OS-Assignment2
+make
 ```
 
-## Build
-
-```sh
-make            # builds bin/process_creation, bin/linker_demo, bin/simple_program
-make clean      # removes bin/
-```
+That produces `process_creation`, `output_program`, and `simple_program`.
 
 ## Usage
 
-```sh
-make run-process   # Exercise 1: fork() parent/child demo
-make run-linker    # Exercise 5: two files linked into one program
-make run-simple    # Exercise 6: simple program
-make run-ldd       # Exercise 6: list dynamic libraries with ldd
-make run-shell     # Exercises 2-4: background / stop / pause / resume a process
-make run           # everything above (except run-shell)
+Run the programs one by one:
+
+```bash
+./process_creation
+./output_program
+./simple_program
 ```
 
-## Assignment answers
+Or build and run everything in order:
 
-The written explanations of every example, and the jobs of the linker and the
-loader, are in [answers.txt](answers.txt).
+```bash
+make run
+```
 
-## Screenshots
+To inspect the dynamic libraries used by the last example, run `ldd` on it:
 
-`screenshots/` contains PNG captures of compiling and running every program.
-Each screenshot shows the command that was run and the output it produced.
+```bash
+ldd simple_program
+```
+
+Clean the build products when you are done:
+
+```bash
+make clean
+```
+
+## Visuals
+
+The Makefile used to build every example:
+
+![The Makefile](screenshots/01-makefile.png)
+
+The written answers, starting with process creation using `fork()` and the
+background, stop, pause and resume exercises:
+
+![Answers, part 1](screenshots/02-answers-part1.png)
+
+The answers continue with the linker and the loader, followed by the start of
+the README:
+
+![Answers, part 2](screenshots/03-answers-part2.png)
+
+The README: project contents, requirements and the build steps:
+
+![README, part 1](screenshots/04-readme-part1.png)
+
+The README continues with the usage instructions and the screenshots list:
+
+![README, part 2](screenshots/05-readme-part2.png)
+
+The end of the README and the MIT LICENSE text:
+
+![LICENSE](screenshots/06-license.png)
 
 ## License
 
-[MIT](LICENSE) © 2026 acwadtec-glitch
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file
+for details.
