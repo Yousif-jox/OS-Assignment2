@@ -93,6 +93,44 @@ make clean
 
 The programs are small, so a full build, run and clean cycle takes only a few seconds.
 
+## Visuals
+
+The Makefile:
+
+![The Makefile](screenshots/01-makefile.png)
+
+The written answers, part 1:
+
+![Answers, part 1](screenshots/02-answers-part1.png)
+
+The answers, part 2 (linker and loader):
+
+![Answers, part 2](screenshots/03-answers-part2.png)
+
+The README, part 1:
+
+![README, part 1](screenshots/04-readme-part1.png)
+
+The README, part 2:
+
+![README, part 2](screenshots/05-readme-part2.png)
+
+The LICENSE:
+
+![LICENSE](screenshots/06-license.png)
+
+Compiling and running the programs:
+
+![Compiling and running the programs](screenshots/07-run-programs.png)
+
+The process-management commands:
+
+![Process-management commands](screenshots/08-process-exercises.png)
+
+## Authors
+
+Yousif.
+
 ## License
 
 This project is distributed under the MIT License. See the `LICENSE` file.

@@ -77,3 +77,25 @@ Remove generated executables:
 make clean
 
 Note: The background-process, stop, pause, and resume exercises are shell-command exercises, so they are demonstrated with the commands in sections 2-4 rather than separate C source files.
+
+8. What each C file does
+
+process_creation.c
+    The Exercise 1 program. It calls fork() once, and the return value tells each process what it is: 0 in the child, a positive number in the parent, -1 if the fork fails. Each process prints its own PID with getpid().
+
+file1.c
+    The function part of Exercise 5. It contains the body of hello(), which prints one line. There is no main function here, so the file cannot run alone; it is compiled and linked together with file2.c.
+
+file2.c
+    The main part of Exercise 5. It declares hello() and calls it from main(), but the body is not in this file. Without file1.c the linker cannot find hello.
+
+simple_program.c
+    The Exercise 6 program. It prints one line with printf, and it is used with ldd to show the shared libraries the program needs.
+
+9. What the Makefile does
+
+CC and CFLAGS keep the compiler and the flags in one place. -Wall and -Wextra show warnings, -std=gnu11 is the C standard with the POSIX functions like fork(), and -O2 turns on optimisation.
+
+all is the default target, so make builds the three programs. Each program has its own rule with the source files it needs, and output_program is the only rule that links two files.
+
+make compares the file dates: if the executable is newer than its sources it does nothing, and if one source changes only that target is rebuilt. make clean removes the three executables.
